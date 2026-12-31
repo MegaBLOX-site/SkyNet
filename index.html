@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyNet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body {
+            background-color: #2f7ccc;
+            background-image:
+                url('https://noikcloud.xyz/1VAskaP'),
+                linear-gradient(180deg, #166bc6 42px, #2f7ccc 113px);
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px 0;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+        }
+        .block {
+            width: 900px;
+            max-width: 90%;
+            position: relative;
+            min-height: 2000px;
+            background: #f2f2f2;
+        }
+        .header-top {
+            position: absolute;
+            top: -56px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 0 8px 1px;
+            pointer-events: none;
+        }
+        .logo { height: 48px; width: auto; pointer-events: auto; }
+        .auth-buttons { display: flex; gap: 4px; pointer-events: auto; position: relative; }
+        .auth-buttons a {
+            display: inline-block;
+            background: linear-gradient(180deg,
+                #0d85fd 0.5px, #0c81f6 4.5px, #0c78e5 10.5px,
+                #0b6ed2 16.5px, #0a65c0 22.5px, #095fb5 27.5px);
+            border-top: 1px solid #86c3ff;
+            border-bottom: 1px solid #03203d;
+            color: #ffffff;
+            text-decoration: none;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 7px;
+            line-height: 18px;
+            white-space: nowrap;
+            border-radius: 0;
+        }
+        .auth-buttons a:hover {
+            background: linear-gradient(180deg, #5cc0ff 0%, #1a8cff 50%, #0077dd 100%);
+        }
+        .error-note {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            margin-top: 2px;
+            color: #d00000;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: none;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+        }
+        .error-note.show { display: block; }
+        .topbar {
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(180deg,
+                #0d85fd 0.5px, #0c81f6 4.5px, #0c78e5 10.5px,
+                #0b6ed2 16.5px, #0a65c0 22.5px, #095fb5 27.5px);
+            border-top: 1px solid #86c3ff;
+            border-bottom: 1px solid #03203d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 5px;
+        }
+        .topbar a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 28px;
+            padding: 0 10px;
+            white-space: nowrap;
+        }
+        .topbar a:hover {
+            background: linear-gradient(180deg, #5cc0ff 0%, #1a8cff 50%, #0077dd 100%);
+            border-radius: 0;
+        }
+        .section { margin: 95px 5px 0; }
+        .section-header {
+            height: 33px;
+            background: linear-gradient(180deg, #4a4a4a 0%, #2b2b2b 45%, #1a1a1a 100%);
+            border-top: 1px solid #7a7a7a;
+            border-bottom: 1px solid #000000;
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 6px;
+        }
+        .section-header h2 { color: #ffffff; font-size: 20px; font-weight: 700; }
+        .section-body {
+            background: linear-gradient(180deg, #e4e4e4 0, #ffffff 80px);
+            border: 1px solid #aaaaaa;
+            border-top: 0;
+            padding: 36px 25px 30px;
+            color: #000000;
+            font-size: 12px;
+            line-height: 14px;
+        }
+        .section-body p + p { margin-top: 12px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        #servers.section { margin-top: 0; }
+
+        .servers-page {
+            display: flex;
+            gap: 10px;
+            margin-top: 0;
+            align-items: stretch;
+            min-height: 400px;
+        }
+        .left-panel { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; }
+        .left-panel-header {
+            height: 40px;
+            width: 100%;
+            background: linear-gradient(180deg, #4a4a4a 0%, #2b2b2b 45%, #1a1a1a 100%);
+            border-top: 1px solid #7a7a7a;
+            border-bottom: 1px solid #000;
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .left-panel-body {
+            background: #fff;
+            border: 1px solid #b5b5b5;
+            border-top: 0;
+            padding: 8px 10px;
+            flex: 1;
+        }
+        .left-panel-body h3 { font-size: 12px; font-weight: 700; color: #222; margin-bottom: 6px; }
+        .versions-list { list-style: none; font-size: 12px; color: #333; }
+        .versions-list li { padding: 3px 0; cursor: pointer; }
+        .versions-list li:hover { color: #0066cc; text-decoration: underline; }
+        .versions-list li.selected { font-weight: 700; color: #000; }
+        .right-panel {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #b5b5b5;
+            min-height: 300px;
+            padding: 10px;
+        }
+        .server-card {
+            border: 1px solid #cfcfcf;
+            padding: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #f7f7f7;
+            margin-bottom: 10px;
+        }
+        .server-thumb {
+            width: 52px;
+            height: 52px;
+            border: 1px solid #cfcfcf;
+            background: #fff;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+        }
+        .server-info { flex: 1; min-width: 0; }
+        .server-title a {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0000cc;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .server-title a:hover {
+            color: #0000ff;
+            text-decoration: underline;
+        }
+        .server-desc { font-size: 12px; color: #444; margin: 4px 0 6px; }
+        .server-version { font-size: 11px; font-weight: 700; color: #d00000; }
+        .server-play {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .play-img-link {
+            cursor: pointer;
+            position: relative;
+            display: inline-block;
+        }
+        .play-img {
+            display: block;
+            max-width: 110px;
+            height: auto;
+        }
+        .copy-toast {
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            transform: translateX(-50%);
+            margin-bottom: 4px;
+            background: #222;
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+        }
+        .copy-toast.show { opacity: 1; }
+
+        /* === FORUM === */
+        #forum.section { margin: 95px 0 0 0; }
+        #forum .section-body {
+            padding: 4px 0 0 0;
+            background: #ffffff;
+            border: 1px solid #aaaaaa;
+            border-top: 0;
+        }
+        .forum-page {
+            display: flex;
+            gap: 6px;
+            margin-top: 0;
+            font-size: 12px;
+            color: #000;
+            align-items: flex-start;
+            width: 100%;
+        }
+        .forum-left { width: 170px; flex-shrink: 0; }
+        .forum-search-box {
+            border: 1px solid #7a9cc6;
+            background: #ffffff;
+            padding: 6px;
+        }
+        .forum-search-title {
+            background: #3a6ea5;
+            color: #fff;
+            font-weight: 400;
+            font-size: 12px;
+            text-align: center;
+            padding: 3px 4px;
+            border: 1px solid #2a5588;
+            margin-bottom: 6px;
+        }
+        .forum-search-row { display: flex; gap: 3px; }
+        .forum-search-row input {
+            width: 100%; height: 20px; border: 1px solid #8aa8c8;
+            padding: 0 3px; font-size: 12px; background: #fff;
+        }
+        .forum-search-row button {
+            height: 20px; padding: 0 6px; font-size: 12px;
+            border: 1px solid #8aa8c8; background: #ffffff; cursor: pointer;
+        }
+        .forum-right { flex: 1; min-width: 0; padding-right: 4px; }
+        .forum-toplinks {
+            display: flex; justify-content: flex-end; gap: 10px;
+            font-size: 11px; margin-bottom: 4px;
+        }
+        .forum-toplinks a { color: #2a5a9a; text-decoration: none; }
+        .forum-toplinks a:hover { text-decoration: underline; }
+        .forum-current-time { font-size: 11px; margin-bottom: 4px; color: #000; }
+        .forum-current-time b { font-weight: 700; }
+        .forum-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #7a9cc6;
+            font-size: 12px;
+            table-layout: fixed;
+        }
+        .forum-table th {
+            background: #4a7ab5;
+            color: #fff;
+            font-weight: 400;
+            text-align: center;
+            padding: 4px 6px;
+            border: 1px solid #3a6298;
+        }
+        .forum-cat-row td {
+            background: #2a5a9a;
+            color: #ffffff;
+            font-weight: 400;
+            padding: 4px 6px;
+            border: 1px solid #1e467a;
+            font-size: 12px;
+        }
+        .forum-row td {
+            background: #ffffff;
+            border: 1px solid #c0d4ea;
+            padding: 6px;
+            vertical-align: middle;
+        }
+        .forum-row:hover td { background: #f2f7fd; }
+        .forum-desc-wrap { display: flex; align-items: center; gap: 8px; }
+        .forum-name {
+            color: #0000cc;
+            font-weight: 400;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .forum-name:hover { text-decoration: underline; }
+        .forum-sub { font-size: 11px; color: #333; margin-top: 2px; font-weight: 400; }
+        .forum-count { text-align: center; width: 60px; font-weight: 400; }
+        .forum-lastpost { width: 150px; font-size: 11px; color: #000; font-weight: 400; }
+        .forum-lastpost a { color: #0000cc; text-decoration: none; font-weight: 400; }
+        .forum-lastpost a:hover { text-decoration: underline; }
+
+        .forum-inner { padding: 8px 10px; font-size: 12px; }
+        .forum-inner-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .forum-back { color: #2a5a9a; text-decoration: none; font-size: 12px; cursor: pointer; }
+        .forum-back:hover { text-decoration: underline; }
+        .forum-new-btn {
+            font-size: 12px;
+            padding: 2px 10px;
+            border: 1px solid #8aa8c8;
+            background: #ffffff;
+            cursor: pointer;
+        }
+        .forum-new-btn:hover { background: #f2f7fd; }
+
+        .forum-thread-list {
+            border: 1px solid #7a9cc6;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .forum-thread-list th {
+            background: #4a7ab5;
+            color: #fff;
+            font-weight: 400;
+            padding: 4px 6px;
+            border: 1px solid #3a6298;
+            text-align: left;
+        }
+        .forum-thread-list td {
+            border: 1px solid #c0d4ea;
+            padding: 5px 6px;
+            vertical-align: top;
+        }
+        .forum-thread-list tr:hover td { background: #f2f7fd; }
+        .thread-link { color: #0000cc; text-decoration: none; cursor: pointer; }
+        .thread-link:hover { text-decoration: underline; }
+        .thread-empty { color: #666; font-style: italic; padding: 10px 6px; }
+
+        .post-form {
+            margin-top: 10px;
+            border: 1px solid #7a9cc6;
+            padding: 8px;
+            background: #ffffff;
+            display: none;
+        }
+        .post-form.show { display: block; }
+        .post-form input[type="text"], .post-form textarea {
+            width: 100%;
+            border: 1px solid #8aa8c8;
+            padding: 4px 6px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .post-form textarea { height: 80px; resize: vertical; }
+        .post-form-actions { display: flex; justify-content: flex-end; gap: 6px; }
+        .post-form button {
+            font-size: 12px;
+            padding: 2px 10px;
+            border: 1px solid #8aa8c8;
+            background: #eef4fb;
+            cursor: pointer;
+        }
+        .post-form button:hover { background: #dfeafa; }
+
+        .post-view { padding: 8px 10px; font-size: 12px; }
+        .post-view-back { margin-bottom: 8px; }
+        .post-view-title { font-size: 16px; font-weight: 700; color: #000; margin-bottom: 6px; }
+        .post-view-meta { font-size: 11px; color: #666; margin-bottom: 8px; }
+        .post-view-body {
+            border: 1px solid #c0d4ea;
+            background: #f7fbff;
+            padding: 10px;
+            white-space: pre-wrap;
+            min-height: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="block">
+        <div class="header-top">
+            <img class="logo" src="https://noikcloud.xyz/1t7lMko" alt="SkyNet">
+            <div class="auth-buttons">
+                <a href="#" onclick="showNote(event)">Sign In</a>
+                <a href="#" onclick="showNote(event)">Sign Up</a>
+                <div class="error-note" id="errorNote">Don't Work</div>
+            </div>
+        </div>
+
+        <div class="topbar">
+            <a href="#" onclick="switchTab(event, 'about')">About</a>
+            <a href="#" onclick="switchTab(event, 'servers')">Servers</a>
+            <a href="#">News</a>
+            <a href="#" onclick="switchTab(event, 'forum')">Forum</a>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="section tab-content active" id="about">
+            <div class="section-header"><h2>About</h2></div>
+            <div class="section-body">
+                <p>Этот сайт в разработке... Ждите баги...</p>
+                <p>Этот сайт даёт вам айпи адреса старый &amp; заброшенных серверов Minecraft! от релизов 1.0 до 1.12.2 !</p>
+                <p>Дайте нам время и вы будете исследовать историю Старого Майнкрафта!</p>
+            </div>
+        </div>
+
+        <!-- SERVERS -->
+        <div class="section tab-content" id="servers">
+            <div class="section-body" style="padding-top: 4px;">
+                <div class="servers-page">
+                    <div class="left-panel">
+                        <div class="left-panel-header">Versions</div>
+                        <div class="left-panel-body">
+                            <h3>Versions</h3>
+                            <ul class="versions-list">
+                                <li onclick="filterVersion(this, 'all')" class="selected">All</li>
+                                <li onclick="filterVersion(this, '1.3.2')">1.3.2</li>
+                                <li onclick="filterVersion(this, '1.2.5')">1.2.5</li>
+                                <li onclick="filterVersion(this, '1.5.2')">1.5.2</li>
+                                <li onclick="filterVersion(this, '1.6.4')">1.6.4</li>
+                                <li onclick="filterVersion(this, '1.12.2')">1.12.2</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="right-panel" id="serverList">
+                        <div class="server-card" data-version="1.5.2">
+                            <div class="server-thumb">?</div>
+                            <div class="server-info">
+                                <div class="server-title">
+                                    <a href="#" onclick="return false;">Legacy Craft</a>
+                                </div>
+                                <div class="server-desc">Сервер как в далёком 2013 году. Без читерства, без гриферства.</div>
+                                <div class="server-version">1.5.2</div>
+                            </div>
+                            <div class="server-play">
+                                <a href="#" class="play-img-link" onclick="copyIP(event, 'play.legacy-craft.ru', this)">
+                                    <img class="play-img" src="https://noikcloud.xyz/7lEmsAp" alt="Play">
+                                    <span class="copy-toast">IP скопирован</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="server-card" data-version="1.6.4">
+                            <div class="server-thumb">?</div>
+                            <div class="server-info">
+                                <div class="server-title">
+                                    <a href="#" onclick="return false;">Old Craft</a>
+                                </div>
+                                <div class="server-version">1.6.4</div>
+                            </div>
+                            <div class="server-play">
+                                <a href="#" class="play-img-link" onclick="copyIP(event, 'oldcraft.armlix.ru', this)">
+                                    <img class="play-img" src="https://noikcloud.xyz/7lEmsAp" alt="Play">
+                                    <span class="copy-toast">IP скопирован</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORUM -->
+        <div class="section tab-content" id="forum">
+            <div class="section-body">
+                <div class="forum-page">
+                    <div class="forum-left">
+                        <div class="forum-search-box">
+                            <div class="forum-search-title">Search SkyNet Forums</div>
+                            <div class="forum-search-row">
+                                <input type="text">
+                                <button>Search</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="forum-right">
+                        <div class="forum-toplinks">
+                            <a href="#">Home</a>
+                            <a href="#">Search</a>
+                            <a href="#">Register</a>
+                        </div>
+
+                        <div class="forum-current-time">
+                            <b>Current time:</b> Dec 31, 10:37 AM
+                        </div>
+
+                        <!-- Главная -->
+                        <div id="forumMain">
+                            <table class="forum-table">
+                                <tr>
+                                    <th style="width:auto;">Forum</th>
+                                    <th style="width:60px;">Threads</th>
+                                    <th style="width:60px;">Posts</th>
+                                    <th style="width:140px;">Last Post</th>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Announcements</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'announcements')">Announcements</a>
+                                                <div class="forum-sub">The latest updates related to SkyNet.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="announcements">0</td>
+                                    <td class="forum-count" data-count-posts="announcements">0</td>
+                                    <td class="forum-lastpost" data-lastpost="announcements"><a href="#">—</a></td>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Servers</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'legacy')">Legacy Craft</a>
+                                                <div class="forum-sub">Обсуждение сервера Legacy Craft (1.5.2).</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="legacy">0</td>
+                                    <td class="forum-count" data-count-posts="legacy">0</td>
+                                    <td class="forum-lastpost" data-lastpost="legacy"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'old')">Old Craft</a>
+                                                <div class="forum-sub">Обсуждение сервера Old Craft (1.6.4).</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="old">0</td>
+                                    <td class="forum-count" data-count-posts="old">0</td>
+                                    <td class="forum-lastpost" data-lastpost="old"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'serversuggest')">Server Suggestions</a>
+                                                <div class="forum-sub">Предложите свой старый сервер для добавления в каталог.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="serversuggest">0</td>
+                                    <td class="forum-count" data-count-posts="serversuggest">0</td>
+                                    <td class="forum-lastpost" data-lastpost="serversuggest"><a href="#">—</a></td>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Games</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'minecraft')">Minecraft</a>
+                                                <div class="forum-sub">Обсуждение Minecraft: старые версии, сервера, моды.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="minecraft">0</td>
+                                    <td class="forum-count" data-count-posts="minecraft">0</td>
+                                    <td class="forum-lastpost" data-lastpost="minecraft"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'othergames')">Other Games</a>
+                                                <div class="forum-sub">Другие старые игры, в которые играли в 2013-м.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="othergames">0</td>
+                                    <td class="forum-count" data-count-posts="othergames">0</td>
+                                    <td class="forum-lastpost" data-lastpost="othergames"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'retro')">Retro Gaming</a>
+                                                <div class="forum-sub">Классика, эмуляторы и всё такое.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="retro">0</td>
+                                    <td class="forum-count" data-count-posts="retro">0</td>
+                                    <td class="forum-lastpost" data-lastpost="retro"><a href="#">—</a></td>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Help</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'common')">Common Issues</a>
+                                                <div class="forum-sub">Check here before asking for help!</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="common">0</td>
+                                    <td class="forum-count" data-count-posts="common">0</td>
+                                    <td class="forum-lastpost" data-lastpost="common"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'help')">Help</a>
+                                                <div class="forum-sub">Seeking account or technical help? Post your questions here.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="help">0</td>
+                                    <td class="forum-count" data-count-posts="help">0</td>
+                                    <td class="forum-lastpost" data-lastpost="help"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'discord')">Discord verification bypass request</a>
+                                                <div class="forum-sub">Need to bypass Discord verification? Tell us the reason!</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="discord">0</td>
+                                    <td class="forum-count" data-count-posts="discord">0</td>
+                                    <td class="forum-lastpost" data-lastpost="discord"><a href="#">—</a></td>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Game Creation and Development</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'building')">Building</a>
+                                                <div class="forum-sub">Discuss building. Create your development group here!</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="building">0</td>
+                                    <td class="forum-count" data-count-posts="building">0</td>
+                                    <td class="forum-lastpost" data-lastpost="building"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'scripting')">Scripting</a>
+                                                <div class="forum-sub">Discuss about scripting.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="scripting">0</td>
+                                    <td class="forum-count" data-count-posts="scripting">0</td>
+                                    <td class="forum-lastpost" data-lastpost="scripting"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'files')">File Sharing</a>
+                                                <div class="forum-sub">Have a map/model you want to share? Share it here!</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="files">0</td>
+                                    <td class="forum-count" data-count-posts="files">0</td>
+                                    <td class="forum-lastpost" data-lastpost="files"><a href="#">—</a></td>
+                                </tr>
+
+                                <tr class="forum-cat-row"><td colspan="4">Other</td></tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'serious')">Serious</a>
+                                                <div class="forum-sub">Real world topics. No spam.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="serious">0</td>
+                                    <td class="forum-count" data-count-posts="serious">0</td>
+                                    <td class="forum-lastpost" data-lastpost="serious"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'offtopic')">Off topic</a>
+                                                <div class="forum-sub">When no other forum makes sense for your post, Off Topic will help it make even less sense.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="offtopic">0</td>
+                                    <td class="forum-count" data-count-posts="offtopic">0</td>
+                                    <td class="forum-lastpost" data-lastpost="offtopic"><a href="#">—</a></td>
+                                </tr>
+                                <tr class="forum-row">
+                                    <td>
+                                        <div class="forum-desc-wrap">
+                                            <div>
+                                                <a href="#" class="forum-name" onclick="openBoard(event, 'revivals')">Other Revivals</a>
+                                                <div class="forum-sub">Discuss other revivals here. Do not ask how to make one.</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="forum-count" data-count-threads="revivals">0</td>
+                                    <td class="forum-count" data-count-posts="revivals">0</td>
+                                    <td class="forum-lastpost" data-lastpost="revivals"><a href="#">—</a></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Внутренняя страница -->
+                        <div id="forumInner" class="forum-inner" style="display:none;">
+                            <div class="forum-inner-top">
+                                <a href="#" class="forum-back" onclick="closeBoard(event)">← Back to forums</a>
+                                <button class="forum-new-btn" onclick="togglePostForm(event)">New Thread</button>
+                            </div>
+
+                            <div class="forum-current-time" id="boardTitle" style="font-weight:700; margin-bottom:4px;"></div>
+
+                            <table class="forum-thread-list">
+                                <tr>
+                                    <th style="width:80%;">Thread</th>
+                                    <th style="width:20%;">Date</th>
+                                </tr>
+                                <tbody id="threadRows"></tbody>
+                            </table>
+
+                            <div class="post-form" id="postForm">
+                                <input type="text" id="postTitle" placeholder="Thread title">
+                                <textarea id="postBody" placeholder="Message text..."></textarea>
+                                <div class="post-form-actions">
+                                    <button onclick="savePost(event)">Create Thread</button>
+                                    <button onclick="togglePostForm(event)">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Страница поста -->
+                        <div id="postView" class="post-view" style="display:none;">
+                            <div class="post-view-back">
+                                <a href="#" class="forum-back" onclick="closePostView(event)">← Back to threads</a>
+                            </div>
+                            <div class="post-view-title" id="postViewTitle"></div>
+                            <div class="post-view-meta" id="postViewMeta"></div>
+                            <div class="post-view-body" id="postViewBody"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let hideTimer;
+        function showNote(e) {
+            e.preventDefault();
+            const note = document.getElementById('errorNote');
+            note.classList.add('show');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => note.classList.remove('show'), 2000);
+        }
+        function switchTab(e, id) {
+            e.preventDefault();
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id === 'forum') renderAllCounts();
+        }
+        function filterVersion(el, version) {
+            document.querySelectorAll('.versions-list li').forEach(li => li.classList.remove('selected'));
+            el.classList.add('selected');
+            document.querySelectorAll('.server-card').forEach(card => {
+                card.style.display = (version === 'all' || card.dataset.version === version) ? 'flex' : 'none';
+            });
+        }
+        function copyIP(e, ip, el) {
+            e.preventDefault();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ip).then(showCopied, fallbackCopy);
+            } else { fallbackCopy(); }
+            function fallbackCopy() {
+                const ta = document.createElement('textarea');
+                ta.value = ip; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta); showCopied();
+            }
+            function showCopied() {
+                const toast = el.querySelector('.copy-toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 1500);
+            }
+        }
+
+        /* === АНОНИМНЫЙ ФОРУМ === */
+        let forumPosts = {};
+
+        function loadPosts() {
+            try {
+                if (window.name && window.name.indexOf('SKYNET_FORUM:') === 0) {
+                    const raw = window.name.slice('SKYNET_FORUM:'.length);
+                    if (raw) forumPosts = JSON.parse(raw);
+                }
+            } catch (e) {}
+            return forumPosts;
+        }
+        function savePosts() {
+            try {
+                window.name = 'SKYNET_FORUM:' + JSON.stringify(forumPosts);
+            } catch (e) {}
+        }
+
+        let currentBoard = null;
+        let currentPostIndex = null;
+
+        function openBoard(e, boardId) {
+            if (e) e.preventDefault();
+            currentBoard = boardId;
+            document.getElementById('forumMain').style.display = 'none';
+            document.getElementById('forumInner').style.display = 'block';
+            document.getElementById('postView').style.display = 'none';
+
+            const titles = {
+                announcements: 'Announcements',
+                legacy: 'Servers → Legacy Craft',
+                old: 'Servers → Old Craft',
+                serversuggest: 'Servers → Server Suggestions',
+                minecraft: 'Games → Minecraft',
+                othergames: 'Games → Other Games',
+                retro: 'Games → Retro Gaming',
+                common: 'Help → Common Issues',
+                help: 'Help → Help',
+                discord: 'Help → Discord verification bypass request',
+                building: 'Game Creation and Development → Building',
+                scripting: 'Game Creation and Development → Scripting',
+                files: 'Game Creation and Development → File Sharing',
+                serious: 'Other → Serious',
+                offtopic: 'Other → Off topic',
+                revivals: 'Other → Other Revivals'
+            };
+            document.getElementById('boardTitle').textContent = titles[boardId] || boardId;
+            document.getElementById('postForm').classList.remove('show');
+            renderThreads();
+        }
+
+        function closeBoard(e) {
+            if (e) e.preventDefault();
+            currentBoard = null;
+            document.getElementById('forumInner').style.display = 'none';
+            document.getElementById('postView').style.display = 'none';
+            document.getElementById('forumMain').style.display = 'block';
+            renderAllCounts();
+        }
+
+        function togglePostForm(e) {
+            if (e) e.preventDefault();
+            const form = document.getElementById('postForm');
+            form.classList.toggle('show');
+            if (form.classList.contains('show')) {
+                document.getElementById('postTitle').focus();
+            }
+        }
+
+        function savePost(e) {
+            if (e) e.preventDefault();
+            if (!currentBoard) return;
+
+            const titleEl = document.getElementById('postTitle');
+            const bodyEl = document.getElementById('postBody');
+            const title = titleEl.value.trim();
+            const body = bodyEl.value.trim();
+            if (!title) {
+                alert('Введите заголовок поста');
+                return;
+            }
+
+            if (!forumPosts[currentBoard]) forumPosts[currentBoard] = [];
+            forumPosts[currentBoard].push({
+                title: title,
+                body: body,
+                date: new Date().toLocaleString(),
+                author: 'Anonymous'
+            });
+            savePosts();
+
+            titleEl.value = '';
+            bodyEl.value = '';
+            document.getElementById('postForm').classList.remove('show');
+            renderThreads();
+            renderAllCounts();
+        }
+
+        function renderThreads() {
+            const list = forumPosts[currentBoard] || [];
+            const tbody = document.getElementById('threadRows');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 2;
+                td.className = 'thread-empty';
+                td.textContent = 'No threads yet. Be the first to create one!';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            list.slice().reverse().forEach((item, reversedIndex) => {
+                const originalIndex = list.length - 1 - reversedIndex;
+                const tr = document.createElement('tr');
+
+                const td1 = document.createElement('td');
+                const a = document.createElement('a');
+                a.href = '#';
+                a.className = 'thread-link';
+                a.textContent = item.title;
+                a.onclick = function (ev) {
+                    ev.preventDefault();
+                    openPost(originalIndex);
+                };
+                td1.appendChild(a);
+                if (item.body) {
+                    const div = document.createElement('div');
+                    div.className = 'forum-sub';
+                    div.textContent = item.body.length > 80 ? item.body.slice(0, 80) + '...' : item.body;
+                    td1.appendChild(div);
+                }
+
+                const td2 = document.createElement('td');
+                td2.textContent = item.date;
+
+                tr.appendChild(td1);
+                tr.appendChild(td2);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openPost(index) {
+            const list = forumPosts[currentBoard] || [];
+            const item = list[index];
+            if (!item) return;
+
+            currentPostIndex = index;
+            document.getElementById('forumInner').style.display = 'none';
+            document.getElementById('postView').style.display = 'block';
+
+            document.getElementById('postViewTitle').textContent = item.title;
+            document.getElementById('postViewMeta').textContent = 'Anonymous • ' + item.date;
+            document.getElementById('postViewBody').textContent = item.body || '(no text)';
+        }
+
+        function closePostView(e) {
+            if (e) e.preventDefault();
+            currentPostIndex = null;
+            document.getElementById('postView').style.display = 'none';
+            document.getElementById('forumInner').style.display = 'block';
+            renderThreads();
+        }
+
+        function renderAllCounts() {
+            document.querySelectorAll('[data-count-threads]').forEach(el => {
+                const key = el.getAttribute('data-count-threads');
+                const list = forumPosts[key] || [];
+                el.textContent = list.length;
+            });
+            document.querySelectorAll('[data-count-posts]').forEach(el => {
+                const key = el.getAttribute('data-count-posts');
+                const list = forumPosts[key] || [];
+                el.textContent = list.length;
+            });
+            document.querySelectorAll('[data-lastpost]').forEach(el => {
+                const key = el.getAttribute('data-lastpost');
+                const list = forumPosts[key] || [];
+                if (list.length > 0) {
+                    const last = list[list.length - 1];
+                    el.innerHTML = '';
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.textContent = last.date + ' by Anonymous';
+                    a.onclick = function (ev) {
+                        ev.preventDefault();
+                        openBoard(null, key);
+                        openPost(list.length - 1);
+                    };
+                    el.appendChild(a);
+                } else {
+                    el.innerHTML = '<a href="#">—</a>';
+                }
+            });
+        }
+
+        loadPosts();
+        renderAllCounts();
+    </script>
+</body>
+</html>
